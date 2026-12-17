@@ -11,20 +11,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Compilar APK
-        run: |
-          chmod +x gradlew
-          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          fi
-          TASK=$(./gradlew :app:tasks --all --no-daemon -q | grep -oE 'assemble[A-Za-z0-9]*Debug' | head -n 1)
-          if [ -z "$TASK" ]; then
-            TASK="assembleStableDebug"
-          fi
-          echo "Rodando tarefa: :app:$TASK"
-          ./gradlew ":app:$TASK" --no-daemon -x lint -x test
+        run: chmod +x gradlew && ./gradlew :app:assembleStableRelease --no-daemon
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: app-apk
-          path: app/build/outputs/apk/**/*.apk
-          if-no-files-found: warn
+          path: app/build/outputs/apk/Stable/release/app-Stable-release.apk
