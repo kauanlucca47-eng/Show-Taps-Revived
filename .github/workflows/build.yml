@@ -12,11 +12,16 @@ jobs:
           java-version: 21
       - name: Compilar APK
         run: |
-          chmod +x gradlew
-          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then
+            SDK_DIR="/usr/local/lib/android/sdk"
           fi
-          ./gradlew :app:assembleStableRelease --no-daemon -x lint -x test
+          echo "sdk.dir=$SDK_DIR" > local.properties
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+          chmod +x gradlew
+          ./gradlew :app:assembleStableDebug --no-daemon -x lint -x test -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
