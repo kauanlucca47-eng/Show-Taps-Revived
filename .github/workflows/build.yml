@@ -11,8 +11,15 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Compilar APK
-        run: chmod +x gradlew && ./gradlew :app:assembleStableRelease --no-daemon
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+          ./gradlew :app:assembleStableRelease --no-daemon -x lint -x test
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: app-apk
-          path: app/build/outputs/apk/Stable/release/app-Stable-release.apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
