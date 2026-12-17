@@ -10,8 +10,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
-      - run: chmod +x gradlew && ./gradlew :app:assembleStableRelease
+      - name: Compilar APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo '```' >> \$GITHUB_STEP_SUMMARY
+            tail -n 35 build.log >> \$GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            exit $EXIT_CODE
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-apk
